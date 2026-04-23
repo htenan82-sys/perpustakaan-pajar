@@ -1,0 +1,1 @@
+ALTER TABLE peminjaman ADD tanggal_kembali DATETIME;
