@@ -2,6 +2,18 @@
 session_start();
 include '../../koneksi.php';
 
+function ensureBookColumns($conn) {
+    $columns = ['cover_image', 'file_path'];
+    foreach ($columns as $column) {
+        $res = mysqli_query($conn, "SHOW COLUMNS FROM buku LIKE '$column'");
+        if ($res && mysqli_num_rows($res) === 0) {
+            mysqli_query($conn, "ALTER TABLE buku ADD COLUMN $column VARCHAR(255) DEFAULT NULL");
+        }
+    }
+}
+
+ensureBookColumns($conn);
+
 // Proteksi halaman
 if (!isset($_SESSION['login'])) {
     header("Location: ../../auth/login.php");
@@ -127,9 +139,11 @@ if (!isset($_SESSION['login'])) {
                     <thead class="bg-slate-100 border-b">
                         <tr>
                             <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">No</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Cover</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Judul</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Pengarang</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Penerbit</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">File</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Kategori</th>
                             <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Stok</th>
                             <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Aksi</th>
@@ -140,7 +154,7 @@ if (!isset($_SESSION['login'])) {
                         $no = 1;
 
                         if ($search_count == 0) {
-                            $colspan = empty($search) ? '7' : '7';
+                            $colspan = '9';
                             $message = empty($search) ? 'Tidak ada data buku' : 'Tidak ada buku yang ditemukan untuk "' . htmlspecialchars($search) . '"';
                             echo "<tr><td colspan='$colspan' class='px-6 py-4 text-center text-slate-500'>$message</td></tr>";
                         } else {
@@ -148,12 +162,18 @@ if (!isset($_SESSION['login'])) {
                             mysqli_data_seek($data, 0);
                             while ($d = mysqli_fetch_array($data)) {
                                 $stok_color = $d['stok'] > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                                $coverUrl = !empty($d['cover_image']) ? '../../uploads/covers/' . $d['cover_image'] : '';
+                                $fileUrl = !empty($d['file_path']) ? '../../uploads/files/' . $d['file_path'] : '';
                                 echo "
                                     <tr class='border-t hover:bg-slate-50'>
                                         <td class='px-6 py-3 text-sm'>$no</td>
+                                        <td class='px-6 py-3 text-sm'>
+                                            " . (!empty($coverUrl) ? "<img src='$coverUrl' alt='Cover' class='w-14 h-18 object-cover rounded-lg shadow-sm'>" : "<span class='text-slate-400 text-xs'>Tidak ada</span>") . "
+                                        </td>
                                         <td class='px-6 py-3 text-sm font-semibold'>{$d['judul']}</td>
                                         <td class='px-6 py-3 text-sm'>{$d['pengarang']}</td>
                                         <td class='px-6 py-3 text-sm'>{$d['penerbit']}</td>
+                                        <td class='px-6 py-3 text-sm'>" . (!empty($fileUrl) ? "<a href='$fileUrl' class='text-indigo-600 hover:text-indigo-800 underline' target='_blank'>Download</a>" : "<span class='text-slate-400 text-xs'>-</span>") . "</td>
                                         <td class='px-6 py-3 text-sm'>{$d['kategori']}</td>
                                         <td class='px-6 py-3 text-center'><span class='$stok_color px-3 py-1 rounded-full text-xs font-semibold'>{$d['stok']}</span></td>
                                         <td class='px-6 py-3 text-center text-sm space-x-2'>

@@ -51,7 +51,7 @@ if (isset($_POST['kembali'])) {
         // Update peminjaman
         $update = mysqli_query($conn, "
             UPDATE peminjaman
-            SET tgl_kembali = '$tgl_kembali', status = 'dikembalikan'
+            SET tgl_kembali_aktual = '$tgl_kembali', status = 'dikembalikan'
             WHERE id_peminjaman = '$id_peminjaman'
         ");
 
@@ -187,8 +187,8 @@ $result = mysqli_query($conn, $query);
                                             <?= date('d/m/Y', strtotime($pem['tgl_peminjaman'])) ?>
                                         </td>
                                         <td class="px-6 py-4 text-sm text-slate-900">
-                                            <?php if (isset($pem['tgl_kembali']) && $pem['tgl_kembali']): ?>
-                                                <?= date('d/m/Y', strtotime($pem['tgl_kembali'])) ?>
+                                            <?php if (isset($pem['tgl_kembali_aktual']) && $pem['tgl_kembali_aktual']): ?>
+                                                <?= date('d/m/Y', strtotime($pem['tgl_kembali_aktual'])) ?>
                                             <?php else: ?>
                                                 <span class="text-slate-400">-</span>
                                             <?php endif; ?>

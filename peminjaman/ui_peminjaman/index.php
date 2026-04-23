@@ -213,12 +213,14 @@ if (!isset($_SESSION['login'])) {
                                         <td class='px-6 py-3 text-sm'>{$d['tgl_peminjaman']}</td>
                                         <td class='px-6 py-3 text-sm'>{$d['tgl_kembali_rencana']}</td>
                                         <td class='px-6 py-3 text-sm'><span class='$status_color px-3 py-1 rounded-full text-xs font-semibold'>" . ucfirst($d['status']) . "</span></td>
-                                        <td class='px-6 py-3 text-sm text-center'>";
-                                
-                                if ($d['status'] == 'dipinjam') {
-                                    echo "<a href='kembali.php?id=" . $d['id_peminjaman'] . "' class='text-blue-600 hover:text-blue-800'><i class='fas fa-check'></i> Kembali</a>";
-                                }
-                                echo "</td>
+                                        <td class='px-6 py-3 text-sm text-center'>
+                                            <a href='print.php?id={$d['id_peminjaman']}' target='_blank' class='text-slate-600 hover:text-slate-900 mr-3 inline-flex items-center gap-2'>
+                                                <i class='fas fa-print'></i> Cetak
+                                            </a>
+                                            " .
+                                            ($d['status'] == 'dipinjam' ? "<a href='kembali.php?id=" . $d['id_peminjaman'] . "' class='text-blue-600 hover:text-blue-800 inline-flex items-center gap-2'><i class='fas fa-check'></i> Kembali</a>" : "") .
+                                            "
+                                        </td>
                                     </tr>";
                                 $no++;
                             }

@@ -30,6 +30,14 @@ if (isset($_POST['confirm'])) {
     $delete = mysqli_query($conn, "DELETE FROM buku WHERE id_buku = $id");
     
     if ($delete) {
+        $cover_path = __DIR__ . '/../../uploads/covers/' . $book['cover_image'];
+        $file_path = __DIR__ . '/../../uploads/files/' . $book['file_path'];
+        if (!empty($book['cover_image']) && file_exists($cover_path)) {
+            unlink($cover_path);
+        }
+        if (!empty($book['file_path']) && file_exists($file_path)) {
+            unlink($file_path);
+        }
         header("Location: index.php?success=Buku berhasil dihapus");
         exit;
     } else {

@@ -35,6 +35,8 @@ $sql_buku = "CREATE TABLE buku (
     kategori VARCHAR(100),
     stok INT DEFAULT 0,
     lokasi VARCHAR(100),
+    cover_image VARCHAR(255) DEFAULT NULL,
+    file_path VARCHAR(255) DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )";
 
